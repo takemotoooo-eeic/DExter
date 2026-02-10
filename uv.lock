@@ -804,7 +804,7 @@ requires-dist = [
     { name = "omegaconf", specifier = ">=2.2,<2.4" },
     { name = "pandas", specifier = "==1.3.4" },
     { name = "parangonar", specifier = ">=3.0.0" },
-    { name = "partitura", git = "https://github.com/anusfoil/partitura.git" },
+    { name = "partitura", git = "https://github.com/anusfoil/partitura.git?branch=diffperformer_codec" },
     { name = "pyfluidsynth", specifier = ">=1.3.4" },
     { name = "pytorch-lightning", specifier = "==1.9.2" },
     { name = "scikit-learn", specifier = "==1.3.0" },
@@ -2876,8 +2876,8 @@ wheels = [
 
 [[package]]
 name = "partitura"
-version = "1.2.1"
-source = { git = "https://github.com/anusfoil/partitura.git#5ac02d7a6c915b21c6bb28b79c7f09fcee94f41c" }
+version = "1.2.2"
+source = { git = "https://github.com/anusfoil/partitura.git?branch=diffperformer_codec#91845c617e6218a17495b8272c6448624019ac52" }
 dependencies = [
     { name = "lark-parser" },
     { name = "lxml" },

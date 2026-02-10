@@ -384,8 +384,17 @@ class Renderer():
             "Correlation": pearsonr(feat_1, feat_2)[0],
         }
 
-    def midi_to_audio(self, midi_path, output_path):
+    def midi_to_audio(self, midi_path, output_path, sample_rate=22050):
         ns = midi_file_to_note_sequence(midi_path)
-        audio = note_seq.fluidsynth(ns, sample_rate=22050)
-        wavfile.write(output_path, 22050, audio)
+        audio = note_seq.fluidsynth(ns, sample_rate=sample_rate)
+        if audio is None or len(audio) == 0:
+            raise RuntimeError(
+                "FluidSynth returned no audio. Install the FluidSynth library "
+                "(e.g. sudo apt install fluidsynth) and ensure a SoundFont is available."
+            )
+        # float32 -> int16 に変換して再生互換性を確保
+        audio = np.clip(audio, -1.0, 1.0)
+        audio_int16 = (audio * 32767).astype(np.int16)
+        os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+        wavfile.write(output_path, sample_rate, audio_int16)
         return audio

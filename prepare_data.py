@@ -6,6 +6,7 @@ warnings.simplefilter("ignore")
 sys.path.insert(0, "../partitura")
 sys.path.insert(0, "../")
 import partitura as pt
+from partitura.io import NotSupportedFormatError
 
 import h5py
 import pandas as pd
@@ -16,19 +17,16 @@ from scipy.interpolate import interp1d
 from tqdm import tqdm
 
 
-VIENNA_MATCH_DIR = "../Datasets/vienna4x22/match/"
-VIENNA_MUSICXML_DIR = "../Datasets/vienna4x22/musicxml/"
-VIENNA_PERFORMANCE_DIR = "../Datasets/vienna4x22/midi/"
+VIENNA_MATCH_DIR = "/home/ktakemoto/data/vienna4x22/match/"
+VIENNA_MUSICXML_DIR = "/home/ktakemoto/data/vienna4x22/musicxml/"
+VIENNA_PERFORMANCE_DIR = "/home/ktakemoto/data/vienna4x22/midi/"
 
-ASAP_DIR = "../Datasets/asap-dataset-alignment/"
+ASAP_DIR = "/home/ktakemoto/data/asap-dataset/"
 
-BMZ_MATCH_DIR = "../Datasets/pianodata-master/match"
-BMZ_MUSICXML_DIR = "../Datasets/pianodata-master/xml/"
+ATEPP_DIR = "/home/ktakemoto/data/ATEPP-1.1"
+ATEPP_META_DIR = "/home/ktakemoto/data/ATEPP-1.1/ATEPP-metadata-1.3.csv"
 
-ATEPP_DIR = "../Datasets/ATEPP-1.1"
-ATEPP_META_DIR = "../Datasets/ATEPP-1.1/ATEPP-metadata-1.3.csv"
-
-BASE_DIR = "/import/c4dm-scratch-02/DiffPerformer"
+BASE_DIR = "/home/ktakemoto/data/dexter"
 
 
 
@@ -114,9 +112,20 @@ def process_dataset_codec(max_note_len, mix_up=False):
                 # depending on whether we are still processing the same composition, do mixup
                 reuse_score = (prev_s_path == s_path)
 
-                p_codec, c_codec, snote_ids, score = get_codecs(s_path, a_path, c_path, 
-                                                                performance_path=p_path, score=(score if reuse_score else None))
-                
+                try:
+                    p_codec, c_codec, snote_ids, score = get_codecs(s_path, a_path, c_path, 
+                                                                    performance_path=p_path, score=(score if reuse_score else None))
+                except NotSupportedFormatError as e:
+                    print(f"Skip (unsupported format): performance_path={p_path!r}")
+                    with open('skip_data.txt', 'a') as f:
+                        f.write(f"{p_path}\n")
+                    continue
+                except Exception as e:
+                    print(f"Skip (error loading): performance_path={p_path!r} error={e!r}")
+                    with open('skip_data.txt', 'a') as f:
+                        f.write(f"{p_path}\n")
+                    continue
+
                 if 60 / p_codec[:, 0].mean() > 200: # Tempo filter check.
                     grp = hdf5_file.create_group(f"{dataset}_{j}")
                     grp.create_dataset('error', data='error')

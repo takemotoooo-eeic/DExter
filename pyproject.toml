@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-partitura = { git = "https://github.com/anusfoil/partitura.git" }
+partitura = { git = "https://github.com/anusfoil/partitura.git", branch = "diffperformer_codec" }
 
 [[tool.uv.index]]
 url = "https://pypi.org/simple"
