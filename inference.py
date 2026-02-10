@@ -85,6 +85,7 @@ def main(cfg):
     renderer = Renderer(save_root, batch['p_codec'])
 
     renderer.render_inference_sample(score, output_path=cfg.output_path)
+    renderer.midi_to_audio(cfg.output_path, output_path=cfg.output_path.replace('.mid', '.wav'))
 
 
 if __name__ == "__main__":

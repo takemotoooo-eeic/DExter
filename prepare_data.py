@@ -161,7 +161,8 @@ def process_dataset_codec(max_note_len, mix_up=False):
                             seg_c_codec = np.pad(seg_c_codec, ((0, max_note_len - len(seg_c_codec)), (0, 0)), mode='constant', constant_values=0)
 
                         if len(seg_snote_ids) == 0:
-                            hook()
+                            print(f"No snote_ids for {s_path}")
+                            continue
 
                         seg_id_path = f"{save_snote_id_path}_seg{int(idx/max_note_len)}.npy"
                         # save snote_id
@@ -446,7 +447,6 @@ if __name__ == '__main__':
 
     if args.compute_codec:
         process_dataset_codec(args.MAX_NOTE_LEN, mix_up=True)
-        hook()
     elif args.pairing:
         codec_data = np.load(f"{BASE_DIR}/codec_N={args.MAX_NOTE_LEN}_mixup_test.npy", allow_pickle=True) 
         transfer_pairs, unpaired = make_transfer_pair(codec_data, K=args.K, N=args.MAX_NOTE_LEN)

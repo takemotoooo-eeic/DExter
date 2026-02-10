@@ -13,8 +13,11 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 import pandas as pd
+import note_seq
+from note_seq import midi_file_to_note_sequence
 from prepare_data import *
 from utils import *
+from scipy.io import wavfile
 
 
 
@@ -380,4 +383,9 @@ class Renderer():
             "KL divergence": KL,
             "Correlation": pearsonr(feat_1, feat_2)[0],
         }
-    
+
+    def midi_to_audio(self, midi_path, output_path):
+        ns = midi_file_to_note_sequence(midi_path)
+        audio = note_seq.fluidsynth(ns, sample_rate=22050)
+        wavfile.write(output_path, 22050, audio)
+        return audio

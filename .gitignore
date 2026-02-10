@@ -1,0 +1,9 @@
+__MACOSX/
+data/
+data.zip
+.env
+__pycache__/
+inference_out/
+last-v1.ckpt
+Dataset/
+
